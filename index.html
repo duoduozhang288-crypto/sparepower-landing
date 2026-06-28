@@ -1,0 +1,2369 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>余力 SparePower - 闲置 AI Token 回收与公益算力共享平台</title>
+  <meta name="description" content="余力 SparePower 通过纯积分体系聚合闲置 AI Token、API 额度与算力余量，让资源重新流通并服务开发者、开源、高校与公益 AI 项目。">
+  <style>
+    :root {
+      --ink: #101828;
+      --muted: #61718a;
+      --line: #dce4f2;
+      --blue: #176bff;
+      --blue-deep: #0f45c8;
+      --green: #12a874;
+      --amber: #f6a623;
+      --ice: #f6f9ff;
+      --white: #ffffff;
+      --shadow: 0 20px 60px rgba(25, 72, 140, .12);
+      --radius: 18px;
+      --modal-radius: 30px;
+      --control-radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+      background: var(--white);
+      line-height: 1.6;
+      letter-spacing: 0;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .site-header {
+      position: fixed;
+      z-index: 20;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 1180px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1px solid rgba(220, 228, 242, .82);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .88);
+      box-shadow: 0 10px 30px rgba(42, 74, 125, .08);
+      backdrop-filter: blur(16px);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      color: var(--white);
+      background: conic-gradient(from 150deg, var(--blue), #29c786, #6ea0ff, var(--blue));
+      box-shadow: 0 8px 24px rgba(23, 107, 255, .28);
+      flex: 0 0 auto;
+    }
+
+    .brand small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 650;
+      line-height: 1.1;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      color: #28364d;
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .86);
+      color: var(--ink);
+      font-weight: 750;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease, background .22s ease;
+    }
+
+    .pill.primary {
+      border-color: var(--blue);
+      color: var(--white);
+      background: var(--blue);
+      box-shadow: 0 12px 28px rgba(23, 107, 255, .23);
+    }
+
+    .pill:hover,
+    .modal-close:hover,
+    .quantity-btn:hover,
+    .category-tab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 34px rgba(23, 107, 255, .18);
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(26px);
+      transition: opacity .72s ease, transform .72s ease;
+      will-change: opacity, transform;
+    }
+
+    .fade-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes modalPop {
+      from {
+        opacity: 0;
+        transform: translateY(22px) scale(.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes floatParticle {
+      0% {
+        transform: translate3d(0, 0, 0) scale(.86);
+        opacity: .16;
+      }
+      50% {
+        transform: translate3d(12px, -34px, 0) scale(1.08);
+        opacity: .54;
+      }
+      100% {
+        transform: translate3d(-8px, -76px, 0) scale(.92);
+        opacity: .08;
+      }
+    }
+
+    .hero {
+      min-height: 92vh;
+      display: grid;
+      align-items: end;
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      padding: 138px 24px 42px;
+      background:
+        linear-gradient(90deg, rgba(255,255,255,.98) 0%, rgba(255,255,255,.90) 34%, rgba(255,255,255,.42) 68%, rgba(255,255,255,.72) 100%),
+        url("assets/sparepower-hero.png") center / cover no-repeat;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      height: 30%;
+      background: linear-gradient(0deg, #fff 0%, rgba(255,255,255,0) 100%);
+      z-index: -1;
+    }
+
+    .hero-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      max-width: 100%;
+      padding: 7px 10px;
+      border: 1px solid rgba(23, 107, 255, .20);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .80);
+      color: var(--blue-deep);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+      overflow-wrap: anywhere;
+    }
+
+    h1 {
+      max-width: 680px;
+      margin: 24px 0 20px;
+      font-size: 64px;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .hero-lead {
+      max-width: 640px;
+      margin-bottom: 26px;
+      color: #35445c;
+      font-size: 20px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 42px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(120px, 1fr));
+      max-width: 940px;
+      border: 1px solid rgba(220, 228, 242, .9);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, .82);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .metric {
+      padding: 18px 20px;
+      border-right: 1px solid var(--line);
+    }
+
+    .metric:last-child {
+      border-right: 0;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    section {
+      padding: 82px 24px;
+    }
+
+    .section-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      display: grid;
+      grid-template-columns: minmax(0, .9fr) minmax(280px, .7fr);
+      gap: 34px;
+      align-items: end;
+      margin-bottom: 34px;
+    }
+
+    .section-title h2 {
+      margin-bottom: 0;
+      font-size: 40px;
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    .section-title p {
+      margin-bottom: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .band {
+      background: var(--ice);
+      border-top: 1px solid #edf2fb;
+      border-bottom: 1px solid #edf2fb;
+    }
+
+    .problem-grid,
+    .value-grid,
+    .category-grid,
+    .faq-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .problem-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .problem-panel {
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--white);
+    }
+
+    .problem-panel strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 20px;
+    }
+
+    .problem-panel p {
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .step,
+    .value-card,
+    .category-card,
+    .faq-item,
+    .market-card,
+    .phone,
+    .roadmap-item {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--white);
+      box-shadow: 0 12px 34px rgba(25, 72, 140, .07);
+    }
+
+    .step {
+      padding: 22px;
+      min-height: 218px;
+      position: relative;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      margin-bottom: 28px;
+      border-radius: var(--radius);
+      background: #e9f1ff;
+      color: var(--blue);
+      font-weight: 900;
+    }
+
+    .step h3 {
+      margin-bottom: 8px;
+      font-size: 20px;
+    }
+
+    .step p,
+    .value-card p,
+    .category-card p,
+    .roadmap-item p {
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .market-layout {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .market-board {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--white);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .board-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .search {
+      flex: 1;
+      min-width: 160px;
+      padding: 11px 12px;
+      border: 1px solid #e1e8f5;
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: #f8fbff;
+      font-size: 14px;
+    }
+
+    .market-controls {
+      padding: 14px 18px;
+      border-bottom: 1px solid #edf2fb;
+      background: #fbfdff;
+    }
+
+    .category-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .category-tab {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid #dce4f2;
+      border-radius: var(--radius);
+      background: var(--white);
+      color: #334155;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 800;
+      transition: transform .22s ease, box-shadow .22s ease, background .22s ease, color .22s ease;
+    }
+
+    .category-tab.active {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: var(--white);
+    }
+
+    .token-list {
+      display: grid;
+      gap: 0;
+    }
+
+    .token-row {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 14px;
+      align-items: center;
+      padding: 16px 18px;
+      border-bottom: 1px solid #edf2fb;
+      transition: background .22s ease, transform .22s ease;
+    }
+
+    .token-row:hover {
+      background: #f8fbff;
+      transform: translateX(3px);
+    }
+
+    .token-row.is-hidden {
+      display: none;
+    }
+
+    .token-row:last-child {
+      border-bottom: 0;
+    }
+
+    .token-name {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .token-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius);
+      color: var(--white);
+      background: linear-gradient(135deg, var(--blue), var(--green));
+      font-weight: 900;
+      flex: 0 0 auto;
+      overflow: hidden;
+      padding: 0;
+      background: #f5f8ff;
+    }
+
+    .token-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .token-name strong,
+    .token-name span {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+
+    .token-name span,
+    .token-price small,
+    .token-stock {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .token-price {
+      text-align: right;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .up {
+      color: var(--green);
+    }
+
+    .down {
+      color: #d94d4d;
+    }
+
+    .publish-panel {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+      box-shadow: var(--shadow);
+    }
+
+    .publish-panel h3 {
+      margin-bottom: 18px;
+      font-size: 24px;
+    }
+
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .form-row label {
+      display: block;
+      margin-bottom: 7px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .fake-input,
+    .estimate {
+      padding: 12px;
+      border: 1px solid #e1e8f5;
+      border-radius: var(--radius);
+      background: var(--white);
+      color: #34445c;
+    }
+
+    .estimate {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border-color: rgba(18, 168, 116, .22);
+      background: #f2fff9;
+      color: #0d6f4f;
+      font-weight: 850;
+    }
+
+    .quantity-stepper {
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      overflow: hidden;
+      border: 1px solid #dce4f2;
+      border-radius: var(--radius);
+      background: var(--white);
+    }
+
+    .quantity-btn {
+      height: 42px;
+      border: 0;
+      background: #f6f9ff;
+      color: var(--blue);
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 900;
+      transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+    }
+
+    .quantity-value {
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .purchase-summary {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .purchase-summary strong {
+      color: var(--blue-deep);
+      font-size: 16px;
+    }
+
+    .leaderboard-layout {
+      display: grid;
+      grid-template-columns: minmax(0, .96fr) minmax(320px, .72fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .trend-card,
+    .hot-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fbff;
+      box-shadow: 0 12px 34px rgba(25, 72, 140, .07);
+      padding: 28px;
+    }
+
+    .trend-card h3,
+    .hot-card h3 {
+      margin-bottom: 24px;
+      font-size: 22px;
+    }
+
+    .bar-chart {
+      height: 168px;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 10px;
+      align-items: end;
+      padding-top: 18px;
+    }
+
+    .bar {
+      max-height: 100%;
+      min-height: 32px;
+      border-radius: 6px 6px 0 0;
+      background: linear-gradient(180deg, #6467f3 0%, #b9c0ff 100%);
+      transform-origin: bottom;
+      animation: growBar .8s ease both;
+      animation-delay: calc(var(--i) * 55ms);
+    }
+
+    @keyframes growBar {
+      from { transform: scaleY(.18); opacity: .45; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    .chart-axis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      margin-top: 18px;
+      color: #8ba0bd;
+      font-size: 14px;
+    }
+
+    .chart-axis span:nth-child(2),
+    .chart-axis span:nth-child(3) {
+      text-align: center;
+    }
+
+    .chart-axis span:last-child {
+      text-align: right;
+    }
+
+    .hot-list {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hot-row {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      color: #1f2a3d;
+      font-weight: 800;
+    }
+
+    .rank-badge {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #e7edf6;
+      color: #66758c;
+      font-weight: 900;
+    }
+
+    .rank-badge.gold { background: #ffae18; color: var(--white); }
+    .rank-badge.silver { background: #8c9aaf; color: var(--white); }
+    .rank-badge.bronze { background: #ca6809; color: var(--white); }
+
+    .hot-price {
+      color: #5b63ff;
+      white-space: nowrap;
+    }
+
+    .value-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    .value-card,
+    .category-card {
+      padding: 22px;
+    }
+
+    .value-icon,
+    .category-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      margin-bottom: 16px;
+      border-radius: var(--radius);
+      background: #edf6ff;
+      color: var(--blue);
+      font-weight: 900;
+    }
+
+    .value-card h3,
+    .category-card h3 {
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .category-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .category-card {
+      min-height: 186px;
+    }
+
+    .category-card strong {
+      display: block;
+      margin-top: 14px;
+      color: var(--blue-deep);
+      font-size: 14px;
+    }
+
+    .mobile-layout {
+      display: grid;
+      grid-template-columns: .95fr 1.05fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .phone-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .phone {
+      padding: 16px;
+      background: #fbfdff;
+    }
+
+    .phone-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      color: #111827;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .phone h3 {
+      margin-bottom: 12px;
+      font-size: 18px;
+    }
+
+    .mini-card {
+      margin-bottom: 10px;
+      padding: 12px;
+      border: 1px solid #e3ebf8;
+      border-radius: var(--radius);
+      background: var(--white);
+    }
+
+    .mini-card strong,
+    .mini-card span {
+      display: block;
+    }
+
+    .mini-card span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .tabbar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #e3ebf8;
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .story-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .story-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 14px;
+      align-items: start;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .story-item:last-child {
+      border-bottom: 0;
+    }
+
+    .story-badge {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius);
+      background: #e9f8f2;
+      color: var(--green);
+      font-weight: 900;
+    }
+
+    .story-item h3 {
+      margin-bottom: 5px;
+      font-size: 19px;
+    }
+
+    .story-item p {
+      margin-bottom: 0;
+      color: var(--muted);
+    }
+
+    .faq-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .faq-item {
+      overflow: hidden;
+    }
+
+    .faq-question {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      padding: 20px;
+      border: 0;
+      background: var(--white);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .faq-answer {
+      display: none;
+      padding: 0 20px 20px;
+      color: var(--muted);
+    }
+
+    .faq-item.open .faq-answer {
+      display: block;
+    }
+
+    .faq-item.open .faq-toggle {
+      transform: rotate(45deg);
+    }
+
+    .faq-toggle {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--radius);
+      background: #edf4ff;
+      color: var(--blue);
+      font-size: 22px;
+      line-height: 1;
+      flex: 0 0 auto;
+      transition: transform .2s ease;
+    }
+
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .roadmap-item {
+      padding: 22px;
+    }
+
+    .roadmap-item b {
+      color: var(--blue);
+    }
+
+    .cta {
+      padding-bottom: 52px;
+      background:
+        linear-gradient(90deg, rgba(16, 44, 92, .94), rgba(17, 93, 160, .82)),
+        url("assets/sparepower-hero.png") center / cover no-repeat;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-box {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .particles {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .particle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, .72);
+      animation: floatParticle 6s ease-in-out infinite;
+      animation-delay: var(--delay);
+      left: var(--x);
+      top: var(--y);
+    }
+
+    .cta h2 {
+      margin-bottom: 10px;
+      font-size: 42px;
+      line-height: 1.14;
+    }
+
+    .cta p {
+      max-width: 680px;
+      margin-bottom: 0;
+      color: rgba(255, 255, 255, .82);
+      font-size: 17px;
+    }
+
+    .site-footer {
+      padding: 28px 24px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      background: #fbfdff;
+      font-size: 13px;
+    }
+
+    .auth-only.is-hidden,
+    .user-only.is-hidden {
+      display: none !important;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid rgba(18, 168, 116, .28);
+      border-radius: var(--radius);
+      background: #f2fff9;
+      color: #0d6f4f;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .profile-layout {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .account-card,
+    .task-card,
+    .invite-card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--white);
+      box-shadow: 0 12px 34px rgba(25, 72, 140, .07);
+    }
+
+    .account-card {
+      padding: 26px;
+      background: linear-gradient(145deg, #ffffff 0%, #eef7ff 100%);
+    }
+
+    .account-card h3 {
+      margin-bottom: 8px;
+      font-size: 24px;
+    }
+
+    .points-balance {
+      margin: 22px 0;
+      padding: 18px;
+      border-radius: var(--radius);
+      background: #102c5c;
+      color: var(--white);
+    }
+
+    .points-balance span {
+      display: block;
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .points-balance strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 36px;
+      line-height: 1;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .profile-stat {
+      padding: 12px;
+      border: 1px solid #dce8f8;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.76);
+    }
+
+    .profile-stat strong,
+    .profile-stat span {
+      display: block;
+    }
+
+    .profile-stat span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 750;
+    }
+
+    .profile-side {
+      display: grid;
+      gap: 16px;
+    }
+
+    .invite-card,
+    .task-card {
+      padding: 22px;
+    }
+
+    .invite-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px dashed rgba(23, 107, 255, .40);
+      border-radius: var(--radius);
+      background: #f6f9ff;
+      color: var(--blue-deep);
+      font-weight: 900;
+    }
+
+    .task-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .task-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid #e3ebf8;
+      border-radius: var(--radius);
+      background: #fbfdff;
+    }
+
+    .task-row span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(8, 20, 43, .44);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity .22s ease;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      opacity: 1;
+    }
+
+    .modal-overlay.closing {
+      display: flex;
+      opacity: 0;
+    }
+
+    .modal {
+      width: min(460px, 100%);
+      max-height: min(760px, calc(100vh - 36px));
+      overflow: auto;
+      border: 1px solid rgba(220, 228, 242, .95);
+      border-radius: var(--modal-radius);
+      background: var(--white);
+      box-shadow: 0 24px 80px rgba(8, 20, 43, .24);
+    }
+
+    .modal-overlay.open .modal {
+      animation: modalPop .24s ease both;
+    }
+
+    .modal-overlay.closing .modal {
+      transform: translateY(16px) scale(.98);
+      opacity: 0;
+      transition: transform .18s ease, opacity .18s ease;
+    }
+
+    .modal .pill,
+    .modal .account-card,
+    .modal .invite-card,
+    .modal .task-card,
+    .modal .profile-stat,
+    .modal .points-balance,
+    .modal .invite-code-box,
+    .modal .task-row {
+      border-radius: var(--control-radius);
+    }
+
+    .modal.wide {
+      width: min(760px, 100%);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .modal-header h3 {
+      margin-bottom: 0;
+      font-size: 22px;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: var(--control-radius);
+      background: var(--white);
+      cursor: pointer;
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+
+    .modal-body {
+      padding: 22px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 4px;
+      margin-bottom: 20px;
+      padding: 4px;
+      border-radius: var(--control-radius);
+      background: var(--ice);
+    }
+
+    .auth-tab {
+      min-height: 38px;
+      border: 0;
+      border-radius: var(--control-radius);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .auth-tab.active {
+      background: var(--white);
+      color: var(--blue);
+      box-shadow: 0 8px 22px rgba(25, 72, 140, .10);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 850;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid #dce4f2;
+      border-radius: var(--control-radius);
+      color: var(--ink);
+      background: #fbfdff;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(23, 107, 255, .12);
+    }
+
+    .auth-note {
+      margin: 12px 0 18px;
+      padding: 12px;
+      border: 1px solid rgba(18, 168, 116, .22);
+      border-radius: var(--control-radius);
+      background: #f2fff9;
+      color: #0d6f4f;
+      font-size: 13px;
+    }
+
+    .auth-footer {
+      margin-top: 16px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .auth-footer button {
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 60;
+      right: 20px;
+      bottom: 20px;
+      display: none;
+      max-width: 320px;
+      padding: 13px 15px;
+      border-radius: var(--radius);
+      background: #102c5c;
+      color: var(--white);
+      box-shadow: 0 20px 50px rgba(8, 20, 43, .28);
+      font-weight: 750;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .fade-up {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    .mobile-break {
+      display: none;
+    }
+
+    .footer-inner {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 1040px) {
+      .nav {
+        display: none;
+      }
+
+      h1 {
+        font-size: 52px;
+      }
+
+      .metrics,
+      .value-grid,
+      .category-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .flow,
+      .roadmap {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .market-layout,
+      .mobile-layout,
+      .leaderboard-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .site-header {
+        top: 8px;
+        width: calc(100% - 16px);
+      }
+
+      .brand small,
+      .header-actions {
+        display: none;
+      }
+
+      .pill {
+        min-height: 38px;
+        padding: 0 12px;
+        font-size: 13px;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 112px 16px 34px;
+        background:
+          linear-gradient(180deg, rgba(255,255,255,.98) 0%, rgba(255,255,255,.86) 54%, rgba(255,255,255,.96) 100%),
+          url("assets/sparepower-hero.png") 62% center / cover no-repeat;
+      }
+
+      .hero-inner,
+      .section-inner {
+        width: calc(100vw - 32px);
+        max-width: calc(100vw - 32px);
+        min-width: 0;
+      }
+
+      h1 {
+        max-width: 100%;
+        font-size: 34px;
+        line-height: 1.12;
+      }
+
+      .mobile-break {
+        display: block;
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      .eyebrow,
+      .faq-question {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-all;
+        line-break: anywhere;
+      }
+
+      .hero-lead {
+        font-size: 16px;
+      }
+
+      .metrics,
+      .problem-grid,
+      .flow,
+      .value-grid,
+      .category-grid,
+      .phone-row,
+      .faq-grid,
+      .roadmap,
+      .profile-layout,
+      .form-grid,
+      .leaderboard-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .trend-card,
+      .hot-card {
+        padding: 22px;
+      }
+
+      .bar-chart {
+        gap: 6px;
+        height: 130px;
+      }
+
+      .profile-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .invite-code-box,
+      .task-row {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+
+      .modal-body {
+        padding: 18px;
+      }
+
+      .metric {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .metric:last-child {
+        border-bottom: 0;
+      }
+
+      section {
+        padding: 58px 16px;
+      }
+
+      .section-title {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .section-title h2,
+      .cta h2 {
+        font-size: 30px;
+        line-height: 1.2;
+      }
+
+      .token-row {
+        grid-template-columns: 1fr;
+        align-items: start;
+      }
+
+      .token-price {
+        text-align: left;
+      }
+
+      .board-head,
+      .cta-box {
+        grid-template-columns: 1fr;
+        display: grid;
+      }
+
+      .cta-box .hero-actions {
+        margin-bottom: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" aria-label="主导航">
+    <a class="brand" href="#top" aria-label="余力首页">
+      <span class="brand-mark">余</span>
+      <span>余力 SparePower<small>Token 回收与算力共享</small></span>
+    </a>
+    <nav class="nav" aria-label="页面导航">
+      <a href="#market">Token 市场</a>
+      <a href="#leaderboard">排行榜</a>
+      <a href="#publish">发布 Token</a>
+      <a href="#points">积分体系</a>
+      <a href="#security">安全保障</a>
+      <a href="#faq">帮助中心</a>
+    </nav>
+    <div class="header-actions">
+      <button class="pill auth-only" type="button" onclick="openAuthModal('login')">登录</button>
+      <button class="pill primary auth-only" type="button" onclick="openAuthModal('register')">注册领余力值</button>
+      <button class="user-chip user-only is-hidden" type="button" onclick="openProfileModal()"><span id="navPoints">0</span> 余力值</button>
+      <button class="pill user-only is-hidden" type="button" onclick="openProfileModal()">个人中心</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <span class="eyebrow">纯积分流转 · API 代理网关 · 公益算力共享</span>
+        <h1 id="hero-title">余力 SparePower，<br>让闲置 Token <br class="mobile-break">重新流通</h1>
+        <p class="hero-lead">把开发者和团队手中即将过期的 AI 服务额度、<br class="mobile-break">API Token 与闲置算力聚合起来，<br class="mobile-break">用余力值完成贡献、匹配与兑换，<br class="mobile-break">让高校、开源、公益 AI 和临时需求方<br class="mobile-break">都能更轻地获得计算资源。</p>
+        <div class="hero-actions">
+          <button class="pill primary" type="button" onclick="openAuthModal('register')">注册领余力值</button>
+          <a class="pill" href="#market">查看 Token 市场</a>
+          <a class="pill" href="#how">了解运作方式</a>
+        </div>
+        <div class="metrics" aria-label="平台核心数据示例">
+          <div class="metric"><span>累计流转 Token</span><strong>2,483,291</strong></div>
+          <div class="metric"><span>今日成交</span><strong>3 笔</strong></div>
+          <div class="metric"><span>在线用户</span><strong>10 位</strong></div>
+          <div class="metric"><span>平均匹配</span><strong>4 分钟</strong></div>
+          <div class="metric"><span>模型覆盖</span><strong>36 类</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="problem" class="band">
+      <div class="section-inner">
+        <div class="section-title">
+          <h2>一边是被浪费的余量，<br>一边是跑不起的需求</h2>
+          <p>飞书路演稿里的公益算力问题，<br class="mobile-break">和产品文档里的闲置 Token 市场，<br class="mobile-break">本质上指向同一件事：AI 资源需要一个可信、可计量、可流转的入口。</p>
+        </div>
+        <div class="problem-grid">
+          <article class="problem-panel">
+            <strong>闲置侧：额度过期、显卡空转</strong>
+            <p>活动赠送的 API 额度、订阅套餐里的未用量、团队闲时 GPU，经常静静作废。它们不是没有价值，只是没有被安全地组织起来。</p>
+          </article>
+          <article class="problem-panel">
+            <strong>需求侧：科研、开源与开发者临时缺口</strong>
+            <p>高校实验室、开源项目、公益 AI、临时开发任务往往不想长期订阅，也无法承担稳定云算力成本，需要按需、低门槛、可保障的调用渠道。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="section-inner">
+        <div class="section-title">
+          <h2>贡献、积分、受益，用四步跑通闭环</h2>
+          <p>余力值是平台内部的流通媒介，不做法币交易。平台负责估价、路由、调用保障和结算，让贡献者与消费者不直接交换账号或 Key。</p>
+        </div>
+        <div class="flow">
+          <article class="step">
+            <span class="step-num">1</span>
+            <h3>发布余量</h3>
+            <p>贡献者选择模型，配置可贡献额度、有效期与单次限额，通过 API Key 绑定或授权接入平台代理网关。</p>
+          </article>
+          <article class="step">
+            <span class="step-num">2</span>
+            <h3>智能估价</h3>
+            <p>系统根据模型类型、库存、需求、成交表现与近期走势，推荐合理的余力值单价，也允许自定义定价。</p>
+          </article>
+          <article class="step">
+            <span class="step-num">3</span>
+            <h3>积分兑换</h3>
+            <p>消费者用余力值兑换 Token 调用服务，平台预扣积分、锁定额度，并通过代理网关发起实际调用。</p>
+          </article>
+          <article class="step">
+            <span class="step-num">4</span>
+            <h3>保障结算</h3>
+            <p>调用成功后积分结算给贡献者；失败会自动切换备用源重试，全部失败则退还积分并通知双方。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="market" class="band">
+      <div class="section-inner">
+        <div class="section-title">
+          <h2>市场不只是列表，而是可被信任的资源调度台</h2>
+          <p>参考产品文档中的 Web 端市场页：搜索、筛选、价格走势、卖家信誉、剩余额度和保障声明都在同一个决策界面里完成。</p>
+        </div>
+        <div class="market-layout">
+          <div class="market-board" aria-label="Token 市场示例">
+            <div class="board-head">
+              <strong>推荐市场</strong>
+              <input class="search" id="marketSearch" type="search" placeholder="搜索模型、分类或标签" aria-label="搜索 Token">
+            </div>
+            <div class="market-controls" aria-label="分类筛选">
+              <div class="category-tabs">
+                <button class="category-tab active" type="button" data-category="all">全部</button>
+                <button class="category-tab" type="button" data-category="文本生成">文本生成</button>
+                <button class="category-tab" type="button" data-category="图像绘制">图像绘制</button>
+                <button class="category-tab" type="button" data-category="音频处理">音频处理</button>
+                <button class="category-tab" type="button" data-category="代码辅助">代码辅助</button>
+              </div>
+            </div>
+            <div class="token-list">
+              <div class="token-row" data-category="文本生成" data-keywords="GPT-4o 文本 Token 高成功率">
+                <div class="token-name"><span class="token-icon"><img src="图标/1.jpg" alt="GPT-4o"></span><div><strong>GPT-4o 文本 Token</strong><span>剩余 12,000 次 · Lv.5 贡献者 · 高成功率</span></div></div>
+                <div class="token-stock">文本生成</div>
+                <div class="token-price">0.82 余力值<small class="up"> +2.45%</small></div>
+              </div>
+              <div class="token-row" data-category="图像绘制" data-keywords="Midjourney 图像额度 推荐 交付稳定">
+                <div class="token-name"><span class="token-icon"><img src="图标/2.png" alt="Midjourney"></span><div><strong>Midjourney 图像额度</strong><span>剩余 850 次 · 推荐 · 交付稳定</span></div></div>
+                <div class="token-stock">图像绘制</div>
+                <div class="token-price">0.65 余力值<small class="down"> -1.25%</small></div>
+              </div>
+              <div class="token-row" data-category="音频处理" data-keywords="Whisper 音频处理 批量任务 转写">
+                <div class="token-name"><span class="token-icon"><img src="图标/3.jpg" alt="Whisper"></span><div><strong>Whisper 音频处理</strong><span>剩余 3,400 分钟 · 批量任务友好</span></div></div>
+                <div class="token-stock">音频处理</div>
+                <div class="token-price">0.41 余力值<small class="up"> +0.72%</small></div>
+              </div>
+              <div class="token-row" data-category="代码辅助" data-keywords="代码辅助调用池 开源项目 Copilot Cursor">
+                <div class="token-name"><span class="token-icon"><img src="图标/4.jpg" alt="代码辅助"></span><div><strong>代码辅助调用池</strong><span>剩余 6,800 次 · 开源项目优先</span></div></div>
+                <div class="token-stock">代码辅助</div>
+                <div class="token-price">0.56 余力值<small class="up"> +1.08%</small></div>
+              </div>
+            </div>
+          </div>
+
+          <aside id="publish" class="publish-panel" aria-label="发布 Token 示例">
+            <h3>发布 Token</h3>
+            <div class="form-row">
+              <label>选择模型</label>
+              <div class="fake-input">GPT-4o / Claude / Midjourney / DeepSeek</div>
+            </div>
+            <div class="form-row">
+              <label>配置额度</label>
+              <div class="fake-input">10,000 次 · 有效期 15 天 · 单用户限额 200 次</div>
+            </div>
+            <div class="form-row">
+              <label>AI 智能估价</label>
+              <div class="estimate"><span>推荐单价</span><strong>0.82 余力值 / 次</strong></div>
+            </div>
+            <div class="form-row">
+              <label>安全代理</label>
+              <div class="fake-input">加密存储 Key，消费者无法获取原始凭证</div>
+            </div>
+            <div class="form-row">
+              <label>购买数量</label>
+              <div class="quantity-stepper" aria-label="购买数量步进器">
+                <button class="quantity-btn" type="button" data-step="-1">−</button>
+                <div class="quantity-value"><span id="purchaseQty">20</span> 次</div>
+                <button class="quantity-btn" type="button" data-step="1">+</button>
+              </div>
+              <div class="purchase-summary">
+                <span>预计消耗</span>
+                <strong><span id="purchaseTotal">16.40</span> 余力值</strong>
+              </div>
+            </div>
+            <a class="pill primary" href="#faq" style="width:100%;margin-top:8px;">查看保障机制</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="leaderboard">
+      <div class="section-inner">
+        <div class="section-title">
+          <h2>价格走势和热门榜单，帮你快速判断市场热度</h2>
+          <p>新增榜单区参考你给的样式：左侧展示 GPT-4 Token 走势，右侧展示热门 Token 排行，适合放在市场区后作为决策辅助。</p>
+        </div>
+        <div class="leaderboard-layout">
+          <article class="trend-card">
+            <h3>📈 GPT-4 Token 走势</h3>
+            <div class="bar-chart" aria-label="GPT-4 Token 价格走势">
+              <div class="bar" style="height: 72px; --i: 1;"></div>
+              <div class="bar" style="height: 86px; --i: 2;"></div>
+              <div class="bar" style="height: 78px; --i: 3;"></div>
+              <div class="bar" style="height: 98px; --i: 4;"></div>
+              <div class="bar" style="height: 92px; --i: 5;"></div>
+              <div class="bar" style="height: 108px; --i: 6;"></div>
+              <div class="bar" style="height: 120px; --i: 7;"></div>
+              <div class="bar" style="height: 114px; --i: 8;"></div>
+              <div class="bar" style="height: 128px; --i: 9;"></div>
+              <div class="bar" style="height: 124px; --i: 10;"></div>
+              <div class="bar" style="height: 142px; --i: 11;"></div>
+              <div class="bar" style="height: 150px; --i: 12;"></div>
+            </div>
+            <div class="chart-axis"><span>04-20</span><span>04-22</span><span>04-24</span><span>04-26</span></div>
+          </article>
+          <article class="hot-card">
+            <h3>🔥 热门 Token</h3>
+            <div class="hot-list">
+              <div class="hot-row"><span class="rank-badge gold">1</span><span>GPT-4 Token</span><span class="hot-price">¥0.82</span></div>
+              <div class="hot-row"><span class="rank-badge silver">2</span><span>Suno Token</span><span class="hot-price">¥0.42</span></div>
+              <div class="hot-row"><span class="rank-badge bronze">3</span><span>Claude Token</span><span class="hot-price">¥0.78</span></div>
+              <div class="hot-row"><span class="rank-badge">4</span><span>Midjourney</span><span class="hot-price">¥0.65</span></div>
+              <div class="hot-row"><span class="rank-badge">5</span><span>Notion AI</span><span class="hot-price">¥0.30</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="points">
+      <div class="section-inner">
+        <div class="section-title">
+          <h2>余力值不是现金替代品，而是贡献与调用的记账语言</h2>
+          <p>贡献 Token、完成任务、邀请用户和参与社区都能获得余力值；兑换 Token、使用高级分析和参与活动时消耗余力值。</p>
+        </div>
+        <div class="value-grid">
+          <article class="value-card"><span class="value-icon">0</span><h3>零金钱交易</h3><p>纯积分流转生态，降低法币交易和额度转售风险。</p></article>
+          <article class="value-card"><span class="value-icon">⚡</span><h3>极速匹配</h3><p>智能路由匹配最优供应源，适合批量推理与异步任务。</p></article>
+          <article class="value-card"><span class="value-icon">AI</span><h3>智能估价</h3><p>依据供需和成交数据，推荐公平积分定价。</p></article>
+          <article class="value-card"><span class="value-icon">✓</span><h3>调用保障</h3><p>失败重试、备用源切换和自动退还积分。</p></article>
+          <article class="value-card"><span class="value-icon">🔒</span><h3>安全隔离</h3><p>代理网关、加密凭证、审计日志和权限控制。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="section-inner">
+        <div class="section-title">
+          <h2>覆盖主流 AI 资源类型，从文本到视频都能归池</h2>
+          <p>官网首页用分类卡片帮助新用户快速理解平台不只是单模型兑换，而是多模型、多任务、多供给来源的统一入口。</p>
+        </div>
+        <div class="category-grid">
+          <article class="category-card"><span class="category-icon">文</span><h3>文本生成</h3><p>GPT-4o、Claude、Gemini、DeepSeek</p><strong>12,000+ 在池</strong></article>
+          <article class="category-card"><span class="category-icon">图</span><h3>图像绘制</h3><p>Midjourney、DALL·E、Stable Diffusion</p><strong>860+ 在池</strong></article>
+          <article class="category-card"><span class="category-icon">音</span><h3>音频处理</h3><p>Whisper、ElevenLabs、Suno</p><strong>430+ 在池</strong></article>
+          <article class="category-card"><span class="category-icon">视</span><h3>视频生成</h3><p>Runway、Pika、Sora 类任务</p><strong>320+ 在池</strong></article>
+          <article class="category-card"><span class="category-icon">码</span><h3>代码辅助</h3><p>Copilot、Cursor 与开源项目调用</p><strong>2,100+ 在池</strong></article>
+          <article class="category-card"><span class="category-icon">向</span><h3>嵌入向量</h3><p>Embedding、检索增强与批处理</p><strong>5,400+ 在池</strong></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="security">
+      <div class="section-inner mobile-layout">
+        <div>
+          <div class="section-title" style="display:block;margin-bottom:18px;">
+            <h2>移动端负责快，安全系统负责稳</h2>
+            <p>产品文档里的移动端信息架构更适合高频操作：查看积分、浏览市场、快速发布、接收交易与系统通知。关键凭证和调用仍由平台代理网关保护。</p>
+          </div>
+          <div class="story-list">
+            <div class="story-item"><span class="story-badge">1</span><div><h3>API Key 不暴露</h3><p>Key 加密存储，只在代理网关动态注入。消费者拿到的是调用服务，不是贡献者账号或凭证。</p></div></div>
+            <div class="story-item"><span class="story-badge">2</span><div><h3>失败可退、异常可追</h3><p>调用日志可追溯，失败进入备用源重试；全部失败时自动退还积分，质量争议可发起申诉。</p></div></div>
+            <div class="story-item"><span class="story-badge">3</span><div><h3>公益需求优先跑通 MVP</h3><p>早期先从个人闲置 API 额度代跑切入，服务高校、开源与公益 AI 项目，跑通供需闭环后再扩展显卡与机构闲时资源。</p></div></div>
+          </div>
+        </div>
+        <div class="phone-row" aria-label="移动端页面示例">
+          <div class="phone">
+            <div class="phone-top"><span>9:41</span><span>● ● ●</span></div>
+            <h3>推荐市场</h3>
+            <div class="mini-card"><strong>GPT-4o Token</strong><span>0.82 余力值 / 次 · +2.45%</span></div>
+            <div class="mini-card"><strong>Midjourney Token</strong><span>0.65 余力值 / 次 · 热门图像任务</span></div>
+            <div class="mini-card"><strong>Whisper 音频处理</strong><span>批量转写 · 开源项目友好</span></div>
+            <div class="tabbar"><span>首页</span><span>市场</span><span>发布</span><span>消息</span><span>我的</span></div>
+          </div>
+          <div class="phone">
+            <div class="phone-top"><span>9:41</span><span>● ● ●</span></div>
+            <h3>发布 Token</h3>
+            <div class="mini-card"><strong>选择模型</strong><span>图标网格 + 搜索 + 市场行情</span></div>
+            <div class="mini-card"><strong>输入数量</strong><span>1K / 5K / 10K / 自定义</span></div>
+            <div class="mini-card"><strong>设置定价</strong><span>AI 智能估价，一键采纳</span></div>
+            <a class="pill primary" href="#publish" style="width:100%;margin-top:12px;">发布出借</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="section-inner">
+        <div class="section-title">
+          <h2>从 MVP 到开放生态，先轻后重地扩展</h2>
+          <p>路线图结合了飞书中的“个人闲置 API 额度代跑”切口，以及 Word 文档里的 Web、移动端、估价、信誉、开放平台规划。</p>
+        </div>
+        <div class="roadmap">
+          <article class="roadmap-item"><b>Phase 1 · MVP</b><h3>跑通基础闭环</h3><p>邮箱注册、首页门户、市场搜索、Token 发布、兑换代理、基础积分、站内通知和 FAQ。</p></article>
+          <article class="roadmap-item"><b>Phase 2 · 核心完善</b><h3>提升效率与信任</h3><p>移动端、智能估价、信誉体系、API 文档、MFA、管理后台和积分任务。</p></article>
+          <article class="roadmap-item"><b>Phase 3 · 生态扩展</b><h3>连接更多场景</h3><p>Webhook、更多模型类型、社区评价、积分商城、开放平台和多语言支持。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="profile">
+      <div class="section-inner">
+        <div class="section-title">
+          <h2>个人中心，把贡献、兑换和邀请都记清楚</h2>
+          <p>参考另一个项目的用户体系，这里增加了注册登录、邀请码奖励和余力值账户。当前版本为静态前端原型，信息保存在本机浏览器。</p>
+        </div>
+        <div class="profile-layout">
+          <article class="account-card">
+            <span class="eyebrow">我的账户</span>
+            <h3 id="profileName">未登录用户</h3>
+            <p id="profileEmail">注册后可查看余力值、邀请码、发布与兑换记录。</p>
+            <div class="points-balance">
+              <span>当前余力值余额</span>
+              <strong id="profilePoints">0</strong>
+            </div>
+            <div class="profile-stats">
+              <div class="profile-stat"><span>已发布</span><strong id="profilePublished">0</strong></div>
+              <div class="profile-stat"><span>已兑换</span><strong id="profileRedeemed">0</strong></div>
+              <div class="profile-stat"><span>邀请人数</span><strong id="profileInvites">0</strong></div>
+            </div>
+            <div class="hero-actions" style="margin:22px 0 0;">
+              <button class="pill primary auth-only" type="button" onclick="openAuthModal('register')">创建账户</button>
+              <button class="pill auth-only" type="button" onclick="openAuthModal('login')">已有账户登录</button>
+              <button class="pill primary user-only is-hidden" type="button" onclick="openProfileModal()">打开个人中心</button>
+              <button class="pill user-only is-hidden" type="button" onclick="logoutUser()">退出登录</button>
+            </div>
+          </article>
+          <div class="profile-side">
+            <article class="invite-card">
+              <h3>邀请码奖励</h3>
+              <p>注册时填写邀请码即可获得额外余力值。可试用邀请码：<strong>YUELI2026</strong>、<strong>SPAREPOWER</strong>、<strong>FRIEND100</strong>。</p>
+              <div class="invite-code-box">
+                <span id="myInviteCode">登录后生成你的邀请码</span>
+                <button class="pill" type="button" onclick="copyInviteCode()">复制</button>
+              </div>
+            </article>
+            <article class="task-card">
+              <h3>余力值任务</h3>
+              <div class="task-list">
+                <div class="task-row"><div><strong>新用户注册</strong><span>创建账户即得 50 余力值</span></div><strong>+50</strong></div>
+                <div class="task-row"><div><strong>填写邀请码</strong><span>根据邀请码获得 80-120 余力值</span></div><strong>+80~120</strong></div>
+                <div class="task-row"><div><strong>首次发布 Token</strong><span>接入闲置额度后获得贡献奖励</span></div><strong>+30</strong></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="section-inner">
+        <div class="section-title">
+          <h2>评委和早期用户最关心的问题</h2>
+          <p>这里把飞书 Q&A 防雷与产品设计文档里的交易、积分、安全机制合并成官网 FAQ。</p>
+        </div>
+        <div class="faq-grid">
+          <article class="faq-item open">
+            <button class="faq-question" type="button"><span>API 额度不是禁止转让吗？</span><span class="faq-toggle">+</span></button>
+            <div class="faq-answer">余力不转让账号、Key 或额度本身，而是通过贡献者授权的平台代理网关完成“代跑”。消费者获得的是计算服务和结果，不接触原始凭证。</div>
+          </article>
+          <article class="faq-item">
+            <button class="faq-question" type="button"><span>积分是不是变相现金交易？</span><span class="faq-toggle">+</span></button>
+            <div class="faq-answer">余力值用于内部记账、兑换和贡献激励，不做提现。它让贡献、调用、退款和活动奖励可计量，同时降低法币交易风险。</div>
+          </article>
+          <article class="faq-item">
+            <button class="faq-question" type="button"><span>别人任务跑进我的资源安全吗？</span><span class="faq-toggle">+</span></button>
+            <div class="faq-answer">平台采用 API 代理、沙箱隔离、调用日志和权限控制。面向显卡客户端的后续形态会以零信任隔离环境处理外部任务，避免访问用户数据和内网。</div>
+          </article>
+          <article class="faq-item">
+            <button class="faq-question" type="button"><span>拼来的资源不稳定，真的能用吗？</span><span class="faq-toggle">+</span></button>
+            <div class="faq-answer">早期只承接能容错的批量任务、批量推理、转写、渲染和科研计算，不承诺低延迟在线服务。系统通过多源热备、健康检查和失败退积分保障体验。</div>
+          </article>
+          <article class="faq-item">
+            <button class="faq-question" type="button"><span>和商业算力市场有什么不同？</span><span class="faq-toggle">+</span></button>
+            <div class="faq-answer">商业市场以买卖算力为核心；余力强调闲置资源、纯积分、公益和开发者社区，让捐赠者、贡献者、开源团队与公益项目有一个更轻的协作入口。</div>
+          </article>
+          <article class="faq-item">
+            <button class="faq-question" type="button"><span>冷启动怎么做？</span><span class="faq-toggle">+</span></button>
+            <div class="faq-answer">先从最轻的供给开始：个人闲置 API 额度代跑；需求侧选择高校、开源和公益 AI 小项目，配合荣誉榜、初始积分和真实案例跑通第一批闭环。</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" aria-labelledby="cta-title">
+      <div class="particles" id="ctaParticles" aria-hidden="true"></div>
+      <div class="cta-box">
+        <div>
+          <h2 id="cta-title">每个人都有一点余力，聚起来就是可被看见的算力。</h2>
+          <p>芯有余力，让闲置 Token、API 额度和算力余量重新流通，去支持真正需要它的开发者、开源团队、高校实验室和公益 AI 项目。</p>
+        </div>
+        <div class="hero-actions">
+          <a class="pill primary" href="#publish">贡献闲置额度</a>
+          <a class="pill" href="#market">浏览资源市场</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>余力 SparePower · 闲置 AI Token 回收与公益算力共享平台</span>
+      <span>用户协议 · 隐私政策 · API 文档 · 帮助中心</span>
+    </div>
+  </footer>
+
+  <div class="modal-overlay" id="authModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+      <div class="modal-header">
+        <h3 id="authTitle">欢迎加入余力</h3>
+        <button class="modal-close" type="button" onclick="closeModal('authModal')" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs" role="tablist">
+          <button class="auth-tab active" type="button" id="loginTab" onclick="switchAuthTab('login')">登录</button>
+          <button class="auth-tab" type="button" id="registerTab" onclick="switchAuthTab('register')">注册</button>
+        </div>
+
+        <form id="loginForm" onsubmit="event.preventDefault(); handleLogin();">
+          <div class="field">
+            <label for="loginEmail">邮箱 / 手机号</label>
+            <input id="loginEmail" type="text" autocomplete="username" placeholder="请输入邮箱或手机号">
+          </div>
+          <div class="field">
+            <label for="loginPassword">密码</label>
+            <input id="loginPassword" type="password" autocomplete="current-password" placeholder="请输入密码">
+          </div>
+          <button class="pill primary" type="submit" style="width:100%;">登录</button>
+        </form>
+
+        <form id="registerForm" onsubmit="event.preventDefault(); handleRegister();" style="display:none;">
+          <div class="form-grid">
+            <div class="field">
+              <label for="registerName">用户名</label>
+              <input id="registerName" type="text" autocomplete="name" placeholder="例如：余力贡献者">
+            </div>
+            <div class="field">
+              <label for="registerEmail">邮箱 / 手机号</label>
+              <input id="registerEmail" type="text" autocomplete="username" placeholder="用于登录">
+            </div>
+          </div>
+          <div class="field">
+            <label for="registerPassword">设置密码</label>
+            <input id="registerPassword" type="password" autocomplete="new-password" placeholder="至少 6 位">
+          </div>
+          <div class="field">
+            <label for="inviteCode">邀请码</label>
+            <input id="inviteCode" type="text" placeholder="选填，输入后可获得额外余力值">
+          </div>
+          <div class="auth-note" id="inviteHint">新用户注册默认获得 50 余力值；邀请码 YUELI2026 可额外获得 120 余力值。</div>
+          <button class="pill primary" type="submit" style="width:100%;">创建账户并领取余力值</button>
+        </form>
+
+        <div class="auth-footer" id="authFooter">
+          还没有账户？<button type="button" onclick="switchAuthTab('register')">立即注册</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="profileModal" aria-hidden="true">
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="modal-header">
+        <h3 id="profileModalTitle">个人中心</h3>
+        <button class="modal-close" type="button" onclick="closeModal('profileModal')" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="profile-layout">
+          <article class="account-card">
+            <span class="eyebrow">余力账户</span>
+            <h3 id="modalName">未登录用户</h3>
+            <p id="modalEmail">请先登录或注册。</p>
+            <div class="points-balance">
+              <span>当前余力值余额</span>
+              <strong id="modalPoints">0</strong>
+            </div>
+            <div class="profile-stats">
+              <div class="profile-stat"><span>等级</span><strong id="modalLevel">Lv.1</strong></div>
+              <div class="profile-stat"><span>已发布</span><strong id="modalPublished">0</strong></div>
+              <div class="profile-stat"><span>已兑换</span><strong id="modalRedeemed">0</strong></div>
+            </div>
+          </article>
+          <div class="profile-side">
+            <article class="invite-card">
+              <h3>我的邀请码</h3>
+              <p>把邀请码发给新用户，对方注册可获得余力值奖励。正式版可继续增加邀请人返利和邀请记录。</p>
+              <div class="invite-code-box">
+                <span id="modalInviteCode">--</span>
+                <button class="pill" type="button" onclick="copyInviteCode()">复制</button>
+              </div>
+            </article>
+            <article class="task-card">
+              <h3>账户菜单</h3>
+              <div class="task-list">
+                <div class="task-row"><div><strong>我的发布</strong><span>查看在售、售罄、下架 Token</span></div><strong id="menuPublished">0</strong></div>
+                <div class="task-row"><div><strong>我的兑换</strong><span>查看兑换历史和调用状态</span></div><strong id="menuRedeemed">0</strong></div>
+                <div class="task-row"><div><strong>积分明细</strong><span>注册、邀请码、任务奖励记录</span></div><strong id="menuPoints">0</strong></div>
+              </div>
+              <button class="pill" type="button" onclick="logoutUser(); closeModal('profileModal');" style="width:100%;margin-top:14px;">退出登录</button>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    let activeCategory = "all";
+    let purchaseQty = 20;
+    const unitPrice = 0.82;
+
+    const INVITE_REWARDS = {
+      YUELI2026: 120,
+      SPAREPOWER: 80,
+      FRIEND100: 100
+    };
+
+    const DEFAULT_USER = {
+      name: "",
+      email: "",
+      points: 0,
+      inviteCode: "",
+      published: 0,
+      redeemed: 0,
+      invites: 0
+    };
+
+    function getStoredUser() {
+      try {
+        return JSON.parse(localStorage.getItem("yueliUser")) || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function saveUser(user) {
+      localStorage.setItem("yueliUser", JSON.stringify(user));
+      updateUserInterface();
+    }
+
+    function generateInviteCode(name, email) {
+      const source = `${name || "YUELI"}${email || Date.now()}`.toUpperCase();
+      let hash = 0;
+      for (let i = 0; i < source.length; i += 1) {
+        hash = ((hash << 5) - hash) + source.charCodeAt(i);
+        hash |= 0;
+      }
+      return `YL${Math.abs(hash).toString(36).slice(0, 6).toUpperCase()}`;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 2600);
+    }
+
+    function initFadeUp() {
+      const animatedItems = document.querySelectorAll("section, .step, .value-card, .category-card, .market-board, .publish-panel, .trend-card, .hot-card, .faq-item, .roadmap-item, .account-card, .invite-card, .task-card");
+      animatedItems.forEach((item) => item.classList.add("fade-up"));
+
+      if (!("IntersectionObserver" in window)) {
+        animatedItems.forEach((item) => item.classList.add("is-visible"));
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: .12, rootMargin: "0px 0px -40px 0px" });
+
+      animatedItems.forEach((item) => {
+        const rect = item.getBoundingClientRect();
+        if (rect.top < window.innerHeight * .92 && rect.bottom > 0) {
+          item.classList.add("is-visible");
+        }
+        observer.observe(item);
+      });
+    }
+
+    function filterMarket() {
+      const query = (document.getElementById("marketSearch")?.value || "").trim().toLowerCase();
+      document.querySelectorAll(".token-row").forEach((row) => {
+        const category = row.dataset.category || "";
+        const keywords = `${row.dataset.keywords || ""} ${row.textContent || ""}`.toLowerCase();
+        const matchesCategory = activeCategory === "all" || category === activeCategory;
+        const matchesSearch = !query || keywords.includes(query);
+        row.classList.toggle("is-hidden", !(matchesCategory && matchesSearch));
+      });
+    }
+
+    function initMarketControls() {
+      const search = document.getElementById("marketSearch");
+      if (search) search.addEventListener("input", filterMarket);
+
+      document.querySelectorAll(".category-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".category-tab").forEach((item) => item.classList.remove("active"));
+          tab.classList.add("active");
+          activeCategory = tab.dataset.category || "all";
+          filterMarket();
+        });
+      });
+    }
+
+    function renderPurchaseTotal() {
+      updateText("purchaseQty", purchaseQty);
+      updateText("purchaseTotal", (purchaseQty * unitPrice).toFixed(2));
+    }
+
+    function initQuantityStepper() {
+      document.querySelectorAll(".quantity-btn").forEach((button) => {
+        button.addEventListener("click", () => {
+          const step = Number(button.dataset.step || 0);
+          purchaseQty = Math.max(1, Math.min(999, purchaseQty + step));
+          renderPurchaseTotal();
+        });
+      });
+      renderPurchaseTotal();
+    }
+
+    function initParticles() {
+      const container = document.getElementById("ctaParticles");
+      if (!container) return;
+      const count = window.matchMedia("(max-width: 720px)").matches ? 14 : 26;
+      container.innerHTML = "";
+      for (let i = 0; i < count; i += 1) {
+        const particle = document.createElement("span");
+        particle.className = "particle";
+        particle.style.setProperty("--x", `${Math.random() * 100}%`);
+        particle.style.setProperty("--y", `${35 + Math.random() * 65}%`);
+        particle.style.setProperty("--delay", `${Math.random() * -6}s`);
+        particle.style.width = `${5 + Math.random() * 8}px`;
+        particle.style.height = particle.style.width;
+        container.appendChild(particle);
+      }
+    }
+
+    function openModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.remove("closing");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add("closing");
+      window.setTimeout(() => {
+        modal.classList.remove("open", "closing");
+        modal.setAttribute("aria-hidden", "true");
+      }, 180);
+    }
+
+    function openAuthModal(type = "login") {
+      openModal("authModal");
+      switchAuthTab(type);
+    }
+
+    function switchAuthTab(type) {
+      const isRegister = type === "register";
+      document.getElementById("loginTab").classList.toggle("active", !isRegister);
+      document.getElementById("registerTab").classList.toggle("active", isRegister);
+      document.getElementById("loginForm").style.display = isRegister ? "none" : "block";
+      document.getElementById("registerForm").style.display = isRegister ? "block" : "none";
+      document.getElementById("authTitle").textContent = isRegister ? "注册余力账户" : "欢迎回来";
+      document.getElementById("authFooter").innerHTML = isRegister
+        ? '已有账户？<button type="button" onclick="switchAuthTab(\'login\')">去登录</button>'
+        : '还没有账户？<button type="button" onclick="switchAuthTab(\'register\')">立即注册</button>';
+    }
+
+    function normalizeCode(value) {
+      return (value || "").trim().toUpperCase();
+    }
+
+    function getInviteBonus(code) {
+      const normalized = normalizeCode(code);
+      const currentUser = getStoredUser();
+      if (!normalized) return 0;
+      if (INVITE_REWARDS[normalized]) return INVITE_REWARDS[normalized];
+      if (currentUser && normalized === currentUser.inviteCode) return 100;
+      if (/^YL[A-Z0-9]{4,8}$/.test(normalized)) return 60;
+      return 0;
+    }
+
+    function handleRegister() {
+      const name = document.getElementById("registerName").value.trim();
+      const email = document.getElementById("registerEmail").value.trim();
+      const password = document.getElementById("registerPassword").value.trim();
+      const inviteCode = normalizeCode(document.getElementById("inviteCode").value);
+
+      if (!name || !email || password.length < 6) {
+        showToast("请填写用户名、登录账号，并设置至少 6 位密码");
+        return;
+      }
+
+      const basePoints = 50;
+      const inviteBonus = getInviteBonus(inviteCode);
+      const user = {
+        ...DEFAULT_USER,
+        name,
+        email,
+        points: basePoints + inviteBonus,
+        inviteCode: generateInviteCode(name, email),
+        published: 0,
+        redeemed: 0,
+        invites: inviteBonus > 0 ? 1 : 0
+      };
+
+      saveUser(user);
+      closeModal("authModal");
+      showToast(inviteBonus > 0
+        ? `注册成功，邀请码奖励 ${inviteBonus} 余力值已到账`
+        : "注册成功，已领取新用户 50 余力值");
+    }
+
+    function handleLogin() {
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const storedUser = getStoredUser();
+
+      if (!email || !password) {
+        showToast("请输入账号和密码");
+        return;
+      }
+
+      if (!storedUser) {
+        showToast("本机还没有账户，请先注册");
+        switchAuthTab("register");
+        document.getElementById("registerEmail").value = email;
+        return;
+      }
+
+      saveUser({ ...storedUser, email: storedUser.email || email });
+      closeModal("authModal");
+      showToast("登录成功，欢迎回来");
+    }
+
+    function logoutUser() {
+      localStorage.removeItem("yueliUser");
+      updateUserInterface();
+      showToast("已退出登录");
+    }
+
+    function openProfileModal() {
+      if (!getStoredUser()) {
+        openAuthModal("login");
+        showToast("请先登录后查看个人中心");
+        return;
+      }
+      updateUserInterface();
+      openModal("profileModal");
+    }
+
+    function copyInviteCode() {
+      const user = getStoredUser();
+      if (!user) {
+        openAuthModal("register");
+        showToast("注册后会自动生成你的邀请码");
+        return;
+      }
+      const code = user.inviteCode;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(code).then(() => showToast(`邀请码 ${code} 已复制`));
+      } else {
+        showToast(`你的邀请码是 ${code}`);
+      }
+    }
+
+    function updateText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function updateUserInterface() {
+      const user = getStoredUser();
+      document.querySelectorAll(".auth-only").forEach((el) => el.classList.toggle("is-hidden", Boolean(user)));
+      document.querySelectorAll(".user-only").forEach((el) => el.classList.toggle("is-hidden", !user));
+
+      const displayUser = user || DEFAULT_USER;
+      const name = user ? displayUser.name : "未登录用户";
+      const email = user ? displayUser.email : "注册后可查看余力值、邀请码、发布与兑换记录。";
+      const points = displayUser.points || 0;
+      const inviteCode = user ? displayUser.inviteCode : "登录后生成你的邀请码";
+      const level = points >= 10000 ? "Lv.5" : points >= 2001 ? "Lv.4" : points >= 501 ? "Lv.3" : points >= 101 ? "Lv.2" : "Lv.1";
+
+      updateText("navPoints", points);
+      updateText("profileName", name);
+      updateText("profileEmail", email);
+      updateText("profilePoints", points);
+      updateText("profilePublished", displayUser.published || 0);
+      updateText("profileRedeemed", displayUser.redeemed || 0);
+      updateText("profileInvites", displayUser.invites || 0);
+      updateText("myInviteCode", inviteCode);
+      updateText("modalName", name);
+      updateText("modalEmail", email);
+      updateText("modalPoints", points);
+      updateText("modalLevel", level);
+      updateText("modalInviteCode", user ? inviteCode : "--");
+      updateText("modalPublished", displayUser.published || 0);
+      updateText("modalRedeemed", displayUser.redeemed || 0);
+      updateText("menuPublished", displayUser.published || 0);
+      updateText("menuRedeemed", displayUser.redeemed || 0);
+      updateText("menuPoints", points);
+    }
+
+    document.querySelectorAll(".faq-question").forEach((button) => {
+      button.addEventListener("click", () => {
+        const item = button.closest(".faq-item");
+        item.classList.toggle("open");
+      });
+    });
+
+    document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+      overlay.addEventListener("click", (event) => {
+        if (event.target === overlay) closeModal(overlay.id);
+      });
+    });
+
+    document.getElementById("inviteCode").addEventListener("input", (event) => {
+      const code = normalizeCode(event.target.value);
+      const bonus = getInviteBonus(code);
+      document.getElementById("inviteHint").textContent = bonus > 0
+        ? `邀请码可用：注册后额外获得 ${bonus} 余力值。`
+        : "新用户注册默认获得 50 余力值；邀请码 YUELI2026 可额外获得 120 余力值。";
+    });
+
+    updateUserInterface();
+    initFadeUp();
+    initMarketControls();
+    initQuantityStepper();
+    initParticles();
+  </script>
+</body>
+</html>
