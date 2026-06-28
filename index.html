@@ -78,14 +78,14 @@
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      display: grid;
-      place-items: center;
-      color: var(--white);
-      background: conic-gradient(from 150deg, var(--blue), #29c786, #6ea0ff, var(--blue));
-      box-shadow: 0 8px 24px rgba(23, 107, 255, .28);
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(220, 228, 242, .95);
+      border-radius: 12px;
+      object-fit: cover;
+      object-position: center 28%;
+      background: var(--white);
+      box-shadow: 0 8px 24px rgba(23, 107, 255, .16);
       flex: 0 0 auto;
     }
 
@@ -1534,7 +1534,7 @@
 <body>
   <header class="site-header" aria-label="主导航">
     <a class="brand" href="#top" aria-label="余力首页">
-      <span class="brand-mark">余</span>
+      <img class="brand-mark" src="assets/sparepower-logo.jpg" alt="余力 SparePower Logo">
       <span>余力 SparePower<small>Token 回收与算力共享</small></span>
     </a>
     <nav class="nav" aria-label="页面导航">
